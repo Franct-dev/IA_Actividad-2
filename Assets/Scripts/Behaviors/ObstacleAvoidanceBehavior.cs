@@ -10,6 +10,14 @@ public class ObstacleAvoidance : MonoBehaviour, ISteeringBehavior
     [SerializeField] private float sideAngle = 60f;
     [SerializeField] private float avoidanceDuration = 0.3f;
 
+    //optimización nº1: reducción de la frecuencia de detección de obstáculos
+
+    //cada cuantos steps de físicas va a comprobar si tiene un obstáculo delante
+    [SerializeField, Min(1)] private int detectionInterval = 3;
+
+    //contador de los pasos que se tiene que saltar
+    private int stepsToSkip;
+
     private Vector3 avoidanceDirection;
     private float avoidanceEndTime;
 
@@ -22,6 +30,13 @@ public class ObstacleAvoidance : MonoBehaviour, ISteeringBehavior
     {
         //CUIDAO!!!: hay que añadir el using sí o sí
         using ProfilerMarker.AutoScope sample = avoidanceMarker.Auto();
+
+        //comprobar si tiene que saltarse el paso de físicas o no
+        if (stepsToSkip > 0)
+        {
+            stepsToSkip--;
+            return Vector3.zero;
+        }
 
         Vector3 origin = agent.Position;
         Vector3 forward = agent.Velocity.sqrMagnitude > 0.01f ? agent.Velocity.normalized : transform.forward;
@@ -36,8 +51,10 @@ public class ObstacleAvoidance : MonoBehaviour, ISteeringBehavior
             return avoidanceDirection * agent.MaxSpeed;
         }
 
+        //si no detecta nada con el sphere cast, inicia el contador de saltarse pasos
         if (frontDistance >= detectionDistance)
         {
+            stepsToSkip = detectionInterval - 1;
             return Vector3.zero;
         }
             
