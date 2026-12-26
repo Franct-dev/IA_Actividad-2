@@ -25,7 +25,7 @@ public class SteeringController : MonoBehaviour
         behaviors = GetComponents<ISteeringBehavior>();
     }
 
-    private void FixedUpdate()
+    public void UpdateSteering()
     {
         if(CanMove == false)
         {

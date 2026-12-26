@@ -10,6 +10,7 @@ public class DroneSpawner : MonoBehaviour
     [SerializeField] private LayerMask obstacleMask;
     [SerializeField] private float spawnSpacing = 3f;
     [SerializeField] private float spawnRadius = 1.2f;
+    [SerializeField] private DroneManager droneManager;
 
     private List<Vector3> spawnPositions = new();
     private List<SteeringController> spawnedDrones = new();
@@ -33,6 +34,7 @@ public class DroneSpawner : MonoBehaviour
             Vector3 spawnPos = GetSpawnPosition();
             PatrolController drone = Instantiate(dronePrefab, spawnPos, Quaternion.identity, dronesParent);
             drone.Initialize(droneMap.PatrolPoints);
+            droneManager.AddDrone(drone.GetComponent<SteeringController>());
         }
     }
 
