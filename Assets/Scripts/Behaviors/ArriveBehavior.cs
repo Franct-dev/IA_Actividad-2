@@ -31,15 +31,17 @@ public class Arrive : MonoBehaviour, ISteeringBehavior
         Vector3 direction = Target.position - agent.Position;
         direction.y = 0;
 
-        float distance = direction.magnitude;
+        float distanceSqr = direction.sqrMagnitude;
 
         //cuando llega al destino llama al evento para que se le pueda asignar uno nuevo
-        if (distance <= stoppingRadius)
+        if (distanceSqr <= stoppingRadius * stoppingRadius)
         {
             DestinationReached();
             return Vector3.zero;
         }
-           
+        
+        //hay que comerse sí o sí una raíz cuadrada, pero al menos sólo la hace si no ha llegado al destino...
+        float distance = Mathf.Sqrt(distanceSqr);
         float speed = agent.MaxSpeed;
 
         if (distance < slowingRadius)
@@ -47,7 +49,8 @@ public class Arrive : MonoBehaviour, ISteeringBehavior
             speed *= distance / slowingRadius;
         }
 
-        return direction.normalized * speed;
+        //kEpsilon se puede usar para comprobar diferencias entre distancias, en vez de usar valores como 0.01 o similares
+        return distance > Vector3.kEpsilon ? (direction / distance) * speed : Vector3.zero;
     }
 
     public void SetTarget(Transform newTarget)

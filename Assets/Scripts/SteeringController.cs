@@ -36,7 +36,7 @@ public class SteeringController : MonoBehaviour
         using ProfilerMarker.AutoScope sample = steeringMarker.Auto();
 
         Vector3 combinedVelocity = Vector3.zero;
-        float desiredSpeed = 0f;
+        float desiredSpeedSqr = 0f;
 
         foreach (ISteeringBehavior behavior in behaviors)
         {
@@ -50,9 +50,10 @@ public class SteeringController : MonoBehaviour
 
             combinedVelocity += desired * behavior.Weight;
 
-            desiredSpeed = Mathf.Max(desiredSpeed, desired.magnitude);
+            desiredSpeedSqr = Mathf.Max(desiredSpeedSqr, desired.sqrMagnitude);
         }
 
+        float desiredSpeed = Mathf.Sqrt(desiredSpeedSqr);
         Vector3 desiredVelocity = combinedVelocity.normalized * desiredSpeed;
         desiredVelocity = Vector3.ClampMagnitude(desiredVelocity, MaxSpeed);
 
